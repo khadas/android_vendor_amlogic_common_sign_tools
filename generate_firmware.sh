@@ -20,6 +20,8 @@ if [[ "$BOARD_NAME" = "adt4" ]]; then
 	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME
 elif [ "$BOARD_NAME" = "mercury" ];then
 	DEVICE_ANDL_DIR=device/amlogic_car/$BOARD_NAME
+elif [ "$BOARD_NAME" = "loki" ];then
+	DEVICE_ANDL_DIR=device/hkc/$BOARD_NAME
 else
 	DEVICE_ANDL_DIR=device/amlogic/$BOARD_NAME
 fi
@@ -53,6 +55,15 @@ else
 	elif [ -f ${TARGET_NAME}_target/BOOT/dtb ];then
 		cp -a ${TARGET_NAME}_target/BOOT/dtb $TARGET_NAME-fastboot/dt.img
 	fi
+
+	dtb_size=`du -b $TARGET_NAME-fastboot/dt.img | awk '{print $1}'`
+
+	if [ $dtb_size -ge 184320  ]; then
+	    echo "gzip $TARGET_NAME-fastboot/dt.img as >= 180k";
+	    mv $TARGET_NAME-fastboot/dt.img $TARGET_NAME-fastboot/dt.img.orig
+	    ./out/host/linux-x86/bin/minigzip -c $TARGET_NAME-fastboot/dt.img.orig > $TARGET_NAME-fastboot/dt.img
+	    rm $TARGET_NAME-fastboot/dt.img.orig
+	fi
 fi
 
 $SCRIPTS_PATH/generate_fastboot_zip.sh $TARGET_NAME $BOARD_NAME $ANDROID_OUTPUT_PATH $REAL_BOARD $CONFIG_PARALLEL &
@@ -74,6 +85,14 @@ else
 		cp -a ${TARGET_NAME}_target/VENDOR_BOOT/dtb $TARGET_NAME-img/dt.img
 	elif [ -f ${TARGET_NAME}_target/BOOT/dtb ];then
 		cp -a ${TARGET_NAME}_target/BOOT/dtb $TARGET_NAME-img/dt.img
+	fi
+
+	dtb_size2=`du -b $TARGET_NAME-img/dt.img | awk '{print $1}'`
+	if [ $dtb_size2 -ge 184320  ]; then
+	    echo "gzip $TARGET_NAME-img/dt.img as >= 180k";
+	    mv $TARGET_NAME-img/dt.img $TARGET_NAME-img/dt.img.orig
+	    ./out/host/linux-x86/bin/minigzip -c $TARGET_NAME-img/dt.img.orig > $TARGET_NAME-img/dt.img
+	    rm $TARGET_NAME-img/dt.img.orig
 	fi
 fi
 if [ -f $DEVICE_ANDL_DIR/upgrade/platform.conf ];then

@@ -40,6 +40,10 @@ function build() {
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=${ORIGINAL_BOARD%_*}
 		BOARD_NAME=${ORIGINAL_BOARD%%_*}
+	elif [[ $BOARD =~ loki ]]; then
+		ORIGINAL_BOARD=$BOARD
+		REAL_BOARD=${ORIGINAL_BOARD%_*}
+		BOARD_NAME=${ORIGINAL_BOARD%%_*}
 	else
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=$ORIGINAL_BOARD
@@ -63,6 +67,12 @@ function build() {
 		DEVICE_DIR=device/amlogic_car/$BOARD_NAME
 	elif [ "$REAL_BOARD" = "franklin_hybrid" ];then
 		DEVICE_DIR=device/amlogic/$BOARD_NAME/$REAL_BOARD
+	elif [ "$ORIGINAL_BOARD" = "loki" ];then
+		DEVICE_DIR=device/hkc/$BOARD_NAME/$BOARD_NAME
+	elif [ "$ORIGINAL_BOARD" = "loki_ftv" ];then
+		DEVICE_DIR=device/hkc/$BOARD_NAME/$ORIGINAL_BOARD
+	elif [ "$ORIGINAL_BOARD" = "loki_c" ];then
+		DEVICE_DIR=device/hkc/$BOARD_NAME/$ORIGINAL_BOARD
 	else
 		DEVICE_DIR=device/amlogic/$BOARD_NAME
 	fi
