@@ -1,0 +1,194 @@
+#!/bin/bash
+#
+#  author: xindong.xu@amlogic.com
+#  2023.06.25
+
+function clean() {
+	echo "Clean up"
+	CUR_DIR=$(pwd)
+	cd $CUR_DIR
+	rm -rf signed-* whole_target* normal_* signed_* normal-*
+	rm -rf aml_upgrade_package*.img out_publish/ out_tmp
+	echo "Clean OK"
+	return
+}
+
+function build() {
+	TARGET_ZIP=$1
+	CUR_DIR=$(pwd)
+	BOARD_AML_SOC_TYPE=false
+
+	cd $CUR_DIR
+	rm -rf normal_target
+	echo "unzip $TARGET_ZIP"
+	unzip -o -q $TARGET_ZIP -d $CUR_DIR/normal_target
+
+	echo scripts name: $0
+	SCRIPTS_PATH=$(dirname "$0")
+	echo $SCRIPTS_PATH
+
+	if [[ $BOARD =~ t7_an400|t982_ar301|t950s_be311|^anemone_arm64$|mercury ]]; then
+		ORIGINAL_BOARD=$BOARD
+		REAL_BOARD=$BOARD
+		BOARD_NAME=${ORIGINAL_BOARD%_arm64*}
+		BOARD_NAME=${BOARD_NAME%_512m*}
+	elif [[ $BOARD =~ _wv4 ]]; then
+		ORIGINAL_BOARD=$BOARD
+		[[ $BOARD =~ _hybrid_|_mxl258c_|ohm_wv4_cbs_ ]] && REAL_BOARD=${ORIGINAL_BOARD%_*} || REAL_BOARD=${BOARD}
+		BOARD_NAME=${ORIGINAL_BOARD%%_*}_wv4
+	elif [[ $BOARD =~ _hybrid_|_mxl258c_|ohm_cbs_ ]]; then
+		ORIGINAL_BOARD=$BOARD
+		REAL_BOARD=${ORIGINAL_BOARD%_*}
+		BOARD_NAME=${ORIGINAL_BOARD%%_*}
+	else
+		ORIGINAL_BOARD=$BOARD
+		REAL_BOARD=$ORIGINAL_BOARD
+		BOARD_NAME=${ORIGINAL_BOARD%%_*}
+	fi
+
+	if [[ $REAL_BOARD =~ _mxl258c|franklin_hybrid|newton_hybrid ]]; then
+		ANDROID_OUTPUT_PATH="out/target/product/$REAL_BOARD"
+	else
+		ANDROID_OUTPUT_PATH="out/target/product/$BOARD_NAME"
+	fi
+
+	echo "ORIGINAL_BOARD: $ORIGINAL_BOARD"
+	echo "REAL_BOARD: $REAL_BOARD"
+	echo "BOARD_NAME: $BOARD_NAME"
+	echo "ANDROID_OUTPUT_PATH: $ANDROID_OUTPUT_PATH"
+
+	if [[ "$BOARD_NAME" = "adt4" ]]; then
+		DEVICE_DIR=device/sei/$BOARD_NAME
+	elif [ "$BOARD_NAME" = "mercury" ];then
+		DEVICE_DIR=device/amlogic_car/$BOARD_NAME
+	elif [ "$REAL_BOARD" = "franklin_hybrid" ];then
+		DEVICE_DIR=device/amlogic/$BOARD_NAME/$REAL_BOARD
+	else
+		DEVICE_DIR=device/amlogic/$BOARD_NAME
+	fi
+
+	if [[ "$REAL_BOARD" == *"mxl258c"* ]]; then
+		LOCAL_DTB=$REAL_BOARD
+	elif [[ "$BOARD_NAME" == *"1gb"* ]]; then
+		LOCAL_DTB=$REAL_BOARD
+	else
+		LOCAL_DTB=$BOARD_NAME
+	fi
+
+	if [ $CONFIG_PARALLEL ]; then
+		echo "PARALLEL build, copy kernel"
+		$SCRIPTS_PATH/build_parallel.sh $TARGET_ZIP $KERNEL_DIR $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH
+	else
+		echo "serial build"
+		cp $TARGET_ZIP normal_target.zip
+	fi
+
+	mkdir -p out_publish
+
+	if [ $CONFIG_SIGN ]; then
+		$SCRIPTS_PATH/generate_ota_zip.sh normal $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH &
+		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $CONFIG_PARALLEL $KERNEL_DIR &
+
+		echo "need sign"
+		$SCRIPTS_PATH/target_sign.sh $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $KEY_DIR $LOCAL_DTB $CONFIG_PARALLEL $KERNEL_DIR
+	else
+		echo "just build normal"
+		$SCRIPTS_PATH/generate_ota_zip.sh normal $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH &
+		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $CONFIG_PARALLEL $KERNEL_DIR &
+	fi
+
+	echo "build zip OK"
+
+	exit 0
+}
+
+function usage() {
+	cat << EOF
+Usage:
+$(basename $0) --help
+
+command list:
+./build_imgs.sh clean   ### clean intermediate file
+./build_imgs.sh -v   ### show version
+###parallel_build
+./build_imgs.sh target.zip \
+	--kernel kernel_dir \
+	--board board_name
+###sign
+./build_imgs.sh target.zip \
+	--board board_name \
+	--key key_dir
+###parallel_build + sign
+./build_imgs.sh target.zip \
+	--kernel kernel_dir \
+	--board board_name \
+	--key key_dir
+
+EOF
+	exit 1
+}
+
+function show_version() {
+cat << EOF
+20230625.01
+
+EOF
+	exit 1
+}
+
+function parser() {
+	local i=0
+	local argv=()
+	for arg in "$@" ; do
+		argv[$i]="$arg"
+		i=$((i + 1))
+	done
+	i=0
+	while [ $i -lt $# ]; do
+		arg="${argv[$i]}"
+		i=$((i + 1)) # must place here
+		case "$arg" in
+			-h|--help|help)
+				usage
+				exit ;;
+			--kernel)
+				KERNEL_DIR="${argv[$i]}"
+				echo "KERNEL_DIR: ${KERNEL_DIR}"
+				CONFIG_PARALLEL=true
+				continue ;;
+			--board)
+				BOARD="${argv[$i]}"
+				echo "BOARD: ${BOARD}"
+				continue ;;
+			--key)
+				KEY_DIR="${argv[$i]}"
+				echo "KEY_DIR: ${KEY_DIR}"
+				CONFIG_SIGN=true
+				continue ;;
+			--sign)
+				CONFIG_SIGN=true
+				continue ;;
+			-v)
+				show_version
+				exit ;;
+			clean|distclean|-distclean|--distclean)
+				clean
+				exit ;;
+			*)
+		esac
+	done
+}
+
+function main() {
+	if [ -z $1 ]
+	then
+		usage
+		return
+	fi
+
+	export MAIN_FOLDER=$(realpath $(dirname $(readlink $0))/../../../..)
+	parser $@
+	build $@
+}
+
+main $@ # parse all paras to function

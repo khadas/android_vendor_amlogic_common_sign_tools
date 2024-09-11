@@ -1,0 +1,104 @@
+#!/bin/bash
+#
+#  author: xindong.xu@amlogic.com
+#  2024.08.27
+
+BOARD_NAME=$1
+DEVICE_DIR=$2
+ANDROID_OUTPUT_PATH=$3
+REAL_BOARD=$4
+KEY_DIR=$5
+LOCAL_DTB=$6
+CONFIG_PARALLEL=$7
+KERNEL_DIR=$8
+
+echo scripts name: $0
+SCRIPTS_PATH=$(dirname "$0")
+echo $SCRIPTS_PATH
+
+./out/host/linux-x86/bin/sign_target_files_apks -o --default_key_mappings $KEY_DIR \
+	--extra_apks com.android.ondevicepersonalization.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.scheduling.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.tethering.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.media.swcodec.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.media.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.conscrypt.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.resolv.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.tzdata.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.uwb.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.i18n.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.rkpd.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.runtime.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.appsearch.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.wifi.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.healthfitness.apex=$KEY_DIR/releasekey \
+	--extra_apks com.dolby.android.audio.service=$KEY_DIR/releasekey \
+	--extra_apks com.android.adservices.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.ipsec.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.btservices.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.adbd.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.devicelock.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.virt.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.os.statsd.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.mediaprovider.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.neuralnetworks.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.art.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.vndk.current.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.configinfrastructure.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.sdkext.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.extservices.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.permission.apex=$KEY_DIR/releasekey \
+	--extra_apks AdServicesApk.apk=$KEY_DIR/releasekey \
+	--extra_apks ServiceConnectivityResources.apk=$KEY_DIR/releasekey \
+	--extra_apks OsuLogin.apk=$KEY_DIR/releasekey \
+	--extra_apks SdkSandbox.apk=$KEY_DIR/releasekey \
+	--extra_apks ServiceUwbResources.apk=$KEY_DIR/releasekey \
+	--extra_apks WifiDialog.apk=$KEY_DIR/releasekey \
+	--extra_apks ServiceWifiResources.apk=$KEY_DIR/releasekey \
+	--extra_apks AdExtServicesApk.apk=$KEY_DIR/releasekey \
+	--extra_apks SafetyCenterResources.apk=$KEY_DIR/releasekey \
+	--extra_apks Bluetooth.apk=$KEY_DIR/releasekey \
+	--key_mapping packages/modules/Bluetooth/android/app/certs/com.android.bluetooth=$KEY_DIR/releasekey \
+	--extra_apex_payload_key com.android.btservices.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.runtime.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.i18n.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.tzdata.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.sdkext.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.adservices.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.ondevicepersonalization.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.conscrypt.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.os.statsd.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.tethering.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.neuralnetworks.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.media.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.virt.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.vndk.current.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.uwb.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.mediaprovider.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.appsearch.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.ipsec.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.scheduling.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.wifi.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.resolv.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.adbd.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.rkpd.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.art.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.extservices.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.permission.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apks com.android.hardware.cas.apex=$KEY_DIR/releasekey \
+	--extra_apex_payload_key com.android.hardware.cas.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.media.swcodec.apex=$KEY_DIR/avb/amlogic.pem \
+	normal_target.zip signed_target.zip
+
+if [ $? -ne 0 ]; then
+	echo "sign ERROR"
+	exit 1
+fi
+echo "sign OK"
+
+echo "unzip -o -q signed_target.zip -d signed_target"
+unzip -o -q signed_target.zip -d signed_target
+
+$SCRIPTS_PATH/generate_ota_zip.sh signed $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH
+$SCRIPTS_PATH/generate_firmware.sh signed $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $CONFIG_PARALLEL $KERNEL_DIR
+exit 0
