@@ -142,7 +142,7 @@ cd $CUR_DIR
 	if [[ "$REAL_BOARD" == "redi_wv4" ]];then
 		BOARD_AML_SOC_FILE_PATH="tv/t5d"
 	fi
-	if [[ "$REAL_BOARD" == "soddy" ] && ["$UPGRADE_FROM_T" = "true"]];then
+	if [[ "$REAL_BOARD" == "soddy" && "$UPGRADE_FROM_T" == "true" ]]; then
 		dd if=$KERNEL_DIR/$LOCAL_DTB.dtb of=$CUR_DIR/normal_target/RADIO/bootloader.img bs=512 seek=7167
 	fi
 	if [ -d $CUR_DIR/normal_target/VENDOR_BOOT ]; then
