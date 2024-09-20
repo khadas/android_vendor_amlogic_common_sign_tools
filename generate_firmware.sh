@@ -82,7 +82,9 @@ else
 	if [ -f $ANDROID_OUTPUT_PATH/upgrade/dt.img ]; then
 		cp -a $ANDROID_OUTPUT_PATH/upgrade/dt.img $TARGET_NAME-img/dt.img
 	elif [ -f ${TARGET_NAME}_target/VENDOR_BOOT/dtb ];then
+		ls -l ${TARGET_NAME}_target/VENDOR_BOOT/dtb
 		cp -a ${TARGET_NAME}_target/VENDOR_BOOT/dtb $TARGET_NAME-img/dt.img
+		ls -l $TARGET_NAME-img/dt.img
 	elif [ -f ${TARGET_NAME}_target/BOOT/dtb ];then
 		cp -a ${TARGET_NAME}_target/BOOT/dtb $TARGET_NAME-img/dt.img
 	fi
@@ -91,7 +93,13 @@ else
 	if [ $dtb_size2 -ge 184320  ]; then
 	    echo "gzip $TARGET_NAME-img/dt.img as >= 180k";
 	    mv $TARGET_NAME-img/dt.img $TARGET_NAME-img/dt.img.orig
-	    ./out/host/linux-x86/bin/minigzip -c $TARGET_NAME-img/dt.img.orig > $TARGET_NAME-img/dt.img
+	    if [ -f prebuilts/build-tools/path/linux-x86/gzip ]; then
+			./prebuilts/build-tools/path/linux-x86/gzip -c $TARGET_NAME-img/dt.img.orig > $TARGET_NAME-img/dt.img
+	    elif [ -f out/host/linux-x86/bin/minigzip]; then
+			./out/host/linux-x86/bin/minigzip -c $TARGET_NAME-img/dt.img.orig > $TARGET_NAME-img/dt.img
+	    else
+			cp $TARGET_NAME-img/dt.img.orig $TARGET_NAME-img/dt.img
+	    fi
 	    rm $TARGET_NAME-img/dt.img.orig
 	fi
 fi
