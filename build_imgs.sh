@@ -93,18 +93,24 @@ function build() {
 		cp $TARGET_ZIP normal_target.zip
 	fi
 
+	if [ "$SCP_AML_UPGRADE_IMG" != "false" ]; then
+		SCP_AML_UPGRADE_IMG=true
+	fi
+
+	echo "SCP_AML_UPGRADE_IMG: $SCP_AML_UPGRADE_IMG"
+
 	mkdir -p out_publish
 
 	if [ $CONFIG_SIGN ]; then
 		$SCRIPTS_PATH/generate_ota_zip.sh normal $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH &
-		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $CONFIG_PARALLEL $KERNEL_DIR &
+		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $SCP_AML_UPGRADE_IMG $CONFIG_PARALLEL $KERNEL_DIR &
 
 		echo "need sign"
-		$SCRIPTS_PATH/target_sign.sh $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $KEY_DIR $LOCAL_DTB $CONFIG_PARALLEL $KERNEL_DIR
+		$SCRIPTS_PATH/target_sign.sh $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $KEY_DIR $LOCAL_DTB $SCP_AML_UPGRADE_IMG $CONFIG_PARALLEL $KERNEL_DIR
 	else
 		echo "just build normal"
 		$SCRIPTS_PATH/generate_ota_zip.sh normal $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH &
-		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $CONFIG_PARALLEL $KERNEL_DIR &
+		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $SCP_AML_UPGRADE_IMG $CONFIG_PARALLEL $KERNEL_DIR &
 	fi
 
 	echo "build zip OK"
@@ -177,6 +183,9 @@ function parser() {
 				continue ;;
 			--sign)
 				CONFIG_SIGN=true
+				continue ;;
+			--skip_upgrade_img)
+				SCP_AML_UPGRADE_IMG=false
 				continue ;;
 			-v)
 				show_version

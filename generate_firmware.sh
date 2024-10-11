@@ -9,8 +9,9 @@ DEVICE_DIR=$3
 ANDROID_OUTPUT_PATH=$4
 REAL_BOARD=$5
 LOCAL_DTB=$6
-CONFIG_PARALLEL=$7
-KERNEL_DIR=$8
+SCP_AML_UPGRADE_IMG=$7
+CONFIG_PARALLEL=$8
+KERNEL_DIR=$9
 
 echo scripts name: $0
 SCRIPTS_PATH=$(dirname "$0")
@@ -68,6 +69,7 @@ fi
 
 $SCRIPTS_PATH/generate_fastboot_zip.sh $TARGET_NAME $BOARD_NAME $ANDROID_OUTPUT_PATH $REAL_BOARD $CONFIG_PARALLEL &
 
+if [ "$SCP_AML_UPGRADE_IMG" == "true" ]; then
 if [ -f $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini ];then
     cp -a $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/
 else
@@ -134,6 +136,7 @@ fi
 if [ $? -ne 0 ]; then
 	echo "build $TARGET_NAME usb burn fw ERROR"
 	exit 1
+fi
 fi
 
 echo "build $TARGET_NAME firmware OK"

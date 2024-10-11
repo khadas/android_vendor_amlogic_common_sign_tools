@@ -9,8 +9,9 @@ ANDROID_OUTPUT_PATH=$3
 REAL_BOARD=$4
 KEY_DIR=$5
 LOCAL_DTB=$6
-CONFIG_PARALLEL=$7
-KERNEL_DIR=$8
+SCP_AML_UPGRADE_IMG=$7
+CONFIG_PARALLEL=$8
+KERNEL_DIR=$9
 
 echo scripts name: $0
 SCRIPTS_PATH=$(dirname "$0")
@@ -100,5 +101,5 @@ echo "unzip -o -q signed_target.zip -d signed_target"
 unzip -o -q signed_target.zip -d signed_target
 
 $SCRIPTS_PATH/generate_ota_zip.sh signed $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH
-$SCRIPTS_PATH/generate_firmware.sh signed $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $CONFIG_PARALLEL $KERNEL_DIR
+$SCRIPTS_PATH/generate_firmware.sh signed $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $SCP_AML_UPGRADE_IMG $CONFIG_PARALLEL $KERNEL_DIR
 exit 0
