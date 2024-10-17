@@ -126,9 +126,38 @@ if [ $? -ne 0 ]; then
 fi
 
 if [ "$TARGET_NAME" = "signed" ]; then
-	./vendor/amlogic/common/tools/aml_upgrade/aml_image_v2_packer -r $TARGET_NAME-img/aml_upgrade_package.conf $TARGET_NAME-img out_publish/aml_upgrade_package_${TARGET_NAME}.img
+if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
+	echo "build secure_boot fw"
+	cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
+	--appimage-extract-and-run \
+	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
+	--unpackDir $TARGET_NAME-img \
+	--imageCfg $TARGET_NAME-img/aml_upgrade_package.conf \
+	--bootloader $DEVICE_DIR/bootloader.img \
+	--output out_publish/aml_upgrade_package_${TARGET_NAME}.img
 else
-	./vendor/amlogic/common/tools/aml_upgrade/aml_image_v2_packer -r $TARGET_NAME-img/aml_upgrade_package.conf $TARGET_NAME-img out_publish/aml_upgrade_package.img
+	echo build normal usb fw
+	./vendor/amlogic/common/tools/aml_upgrade/aml_image_v2_packer \
+	-r $TARGET_NAME-img/aml_upgrade_package.conf \
+	$TARGET_NAME-img out_publish/aml_upgrade_package_${TARGET_NAME}.img
+fi
+else
+if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
+	echo "build secure_boot fw"
+	cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
+	--appimage-extract-and-run \
+	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
+	--unpackDir $TARGET_NAME-img \
+	--imageCfg $TARGET_NAME-img/aml_upgrade_package.conf \
+	--bootloader $DEVICE_DIR/bootloader.img \
+	--output out_publish/aml_upgrade_package.img
+else
+	./vendor/amlogic/common/tools/aml_upgrade/aml_image_v2_packer \
+	-r $TARGET_NAME-img/aml_upgrade_package.conf \
+	$TARGET_NAME-img out_publish/aml_upgrade_package.img
+fi
 fi
 
 if [ $? -ne 0 ]; then

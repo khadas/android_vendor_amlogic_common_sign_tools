@@ -101,8 +101,13 @@ cd $CUR_DIR
 			echo "cp device/amlogic/${BOARD_NAME}/${REAL_BOARD}/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img"
 			cp device/amlogic/${BOARD_NAME}/${REAL_BOARD}/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img
 		else
-			echo "cp $DEVICE_DIR/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img"
-			cp $DEVICE_DIR/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img
+			if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
+				echo "cp $DEVICE_DIR/bootloader_secure.img $CUR_DIR/normal_target/RADIO/bootloader.img"
+				cp $DEVICE_DIR/bootloader_secure.img $CUR_DIR/normal_target/RADIO/bootloader.img
+			else
+				echo "cp $DEVICE_DIR/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img"
+				cp $DEVICE_DIR/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img
+			fi
 		fi
 	fi
 
