@@ -3,6 +3,32 @@
 #  author: xindong.xu@amlogic.com
 #  2023.06.30
 
+function compress() {
+file=$1
+FILE_DIR=${file%/*}
+FILE_NAME=${file##*/}
+
+file_type=`file $1 | cut -d " " -f 2`
+echo "$1 file_type: $file_type"
+
+if [ $file_type != "gzip" ]; then
+	echo "null gzip filem check size"
+	dtb_size2=`du -b $1 | awk '{print $1}'`
+	if [ $dtb_size2 -ge 184320  ]; then
+		echo "gzip $1 as >= 180k";
+		mv $1 $1.orig
+		if [ -f prebuilts/build-tools/path/linux-x86/gzip ]; then
+			./prebuilts/build-tools/path/linux-x86/gzip -c $1.orig > $1
+		elif [ -f out/host/linux-x86/bin/minigzip]; then
+			./out/host/linux-x86/bin/minigzip -c $TARGET_NAME-img/$1.orig > $1
+		else
+			cp $1.orig $1
+		fi
+		rm $1.orig
+	fi
+fi
+}
+
 TARGET_NAME=$1
 BOARD_NAME=$2
 DEVICE_DIR=$3
@@ -56,15 +82,7 @@ else
 	elif [ -f ${TARGET_NAME}_target/BOOT/dtb ];then
 		cp -a ${TARGET_NAME}_target/BOOT/dtb $TARGET_NAME-fastboot/dt.img
 	fi
-
-	dtb_size=`du -b $TARGET_NAME-fastboot/dt.img | awk '{print $1}'`
-
-	if [ $dtb_size -ge 184320  ]; then
-	    echo "gzip $TARGET_NAME-fastboot/dt.img as >= 180k";
-	    mv $TARGET_NAME-fastboot/dt.img $TARGET_NAME-fastboot/dt.img.orig
-	    ./out/host/linux-x86/bin/minigzip -c $TARGET_NAME-fastboot/dt.img.orig > $TARGET_NAME-fastboot/dt.img
-	    rm $TARGET_NAME-fastboot/dt.img.orig
-	fi
+	compress $TARGET_NAME-fastboot/dt.img
 fi
 
 $SCRIPTS_PATH/generate_fastboot_zip.sh $TARGET_NAME $BOARD_NAME $ANDROID_OUTPUT_PATH $REAL_BOARD $CONFIG_PARALLEL &
@@ -87,23 +105,12 @@ else
 		ls -l ${TARGET_NAME}_target/VENDOR_BOOT/dtb
 		cp -a ${TARGET_NAME}_target/VENDOR_BOOT/dtb $TARGET_NAME-img/dt.img
 		ls -l $TARGET_NAME-img/dt.img
+		compress $TARGET_NAME-img/dt.img
 	elif [ -f ${TARGET_NAME}_target/BOOT/dtb ];then
 		cp -a ${TARGET_NAME}_target/BOOT/dtb $TARGET_NAME-img/dt.img
+		compress $TARGET_NAME-img/dt.img
 	fi
 
-	dtb_size2=`du -b $TARGET_NAME-img/dt.img | awk '{print $1}'`
-	if [ $dtb_size2 -ge 184320  ]; then
-	    echo "gzip $TARGET_NAME-img/dt.img as >= 180k";
-	    mv $TARGET_NAME-img/dt.img $TARGET_NAME-img/dt.img.orig
-	    if [ -f prebuilts/build-tools/path/linux-x86/gzip ]; then
-			./prebuilts/build-tools/path/linux-x86/gzip -c $TARGET_NAME-img/dt.img.orig > $TARGET_NAME-img/dt.img
-	    elif [ -f out/host/linux-x86/bin/minigzip]; then
-			./out/host/linux-x86/bin/minigzip -c $TARGET_NAME-img/dt.img.orig > $TARGET_NAME-img/dt.img
-	    else
-			cp $TARGET_NAME-img/dt.img.orig $TARGET_NAME-img/dt.img
-	    fi
-	    rm $TARGET_NAME-img/dt.img.orig
-	fi
 fi
 if [ -f $DEVICE_ANDL_DIR/upgrade/platform.conf ];then
     cp -a $DEVICE_ANDL_DIR/upgrade/platform.conf $TARGET_NAME-img/
