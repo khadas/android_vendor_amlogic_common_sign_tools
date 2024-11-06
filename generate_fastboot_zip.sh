@@ -33,6 +33,8 @@ elif [[ "$BOARD_NAME" =~ franklin ]];then
     DEVICE_DIR=device/amlogic/${BOARD_NAME}/${REAL_BOARD}
 elif [[ $ORIGINAL_BOARD =~ loki ]]; then
 	DEVICE_DIR=device/hkc/$BOARD_NAME/${ORIGINAL_BOARD}
+elif [[ "$BOADR_NAME" =~ SDMCX5MGTVDS ]];then
+	DEVICE_DIR=device/sdmc/SDMCX5MGTVDS
 else
     DEVICE_DIR=device/amlogic/$BOARD_NAME
 fi
