@@ -47,7 +47,19 @@ function build() {
 	elif [[ $BOARD =~ SDMCX5MGTVDS_Hailstorm ]]; then
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=${ORIGINAL_BOARD%_*}
-                BOARD_NAME=${ORIGINAL_BOARD%%_*}
+		BOARD_NAME=${ORIGINAL_BOARD%%_*}
+	elif [ "$BOARD" = "jarvis" ];then
+		ORIGINAL_BOARD=$BOARD
+		REAL_BOARD="SNA"
+		BOARD_NAME="SNA"
+	elif [ "$BOARD" = "onn_2k_gtv" ];then
+		ORIGINAL_BOARD=$BOARD
+		REAL_BOARD="XNA"
+		BOARD_NAME="XNA"
+	elif [ "$BOARD" = "onn_4k_gtv" ];then
+		ORIGINAL_BOARD=$BOARD
+		REAL_BOARD="YOC"
+		BOARD_NAME="YOC"
 	else
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=$ORIGINAL_BOARD
@@ -77,6 +89,14 @@ function build() {
 		DEVICE_DIR=device/hkc/$BOARD_NAME/$ORIGINAL_BOARD
 	elif [ "$ORIGINAL_BOARD" = "loki_c" ];then
 		DEVICE_DIR=device/hkc/$BOARD_NAME/$ORIGINAL_BOARD
+	elif [ "$ORIGINAL_BOARD" = "jarvis" ];then
+		DEVICE_DIR=device/sdmc/SNA
+	elif [ "$ORIGINAL_BOARD" = "onn_2k_gtv" ];then
+		DEVICE_DIR=device/sdmc/XNA
+	elif [ "$ORIGINAL_BOARD" = "onn_4k_gtv" ];then
+		DEVICE_DIR=device/sdmc/YOC
+	elif [ "$ORIGINAL_BOARD" = "coffey" ];then
+		DEVICE_DIR=device/sdmc/$REAL_BOARD
 	elif [ "$ORIGINAL_BOARD" = "SDMCX5MGTVDS_Hailstorm" ];then
 		DEVICE_DIR=device/sdmc/$REAL_BOARD
 	else
@@ -87,6 +107,12 @@ function build() {
 		LOCAL_DTB=$REAL_BOARD
 	elif [[ "$BOARD_NAME" == *"1gb"* ]]; then
 		LOCAL_DTB=$REAL_BOARD
+	elif [[ "$BOARD_NAME" == "jarvis" ]]; then
+		LOCAL_DTB=SNA
+	elif [[ "$BOARD_NAME" == "onn_2k_gtv" ]]; then
+		LOCAL_DTB=XNA
+	elif [[ "$BOARD_NAME" = "onn_4k_gtv" ]]; then
+		LOCAL_DTB=YOC
 	else
 		LOCAL_DTB=$BOARD_NAME
 	fi

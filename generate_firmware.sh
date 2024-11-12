@@ -49,6 +49,14 @@ elif [ "$BOARD_NAME" = "mercury" ];then
 	DEVICE_ANDL_DIR=device/amlogic_car/$BOARD_NAME
 elif [ "$BOARD_NAME" = "loki" ];then
 	DEVICE_ANDL_DIR=device/hkc/$BOARD_NAME
+elif [ "$BOARD_NAME" = "SNA" ];then
+	DEVICE_ANDL_DIR=device/sdmc/SNA
+elif [ "$BOARD_NAME" = "XNA" ];then
+	DEVICE_ANDL_DIR=device/sdmc/XNA
+elif [ "$BOARD_NAME" = "YOC" ];then
+	DEVICE_ANDL_DIR=device/sdmc/YOC
+elif [ "$BOARD_NAME" = "coffey" ];then
+	DEVICE_ANDL_DIR=device/sdmc/coffey
 elif [[ "$BOARD_NAME" =~ "SDMCX5MGTVDS" ]];then
 	DEVICE_ANDL_DIR=device/sdmc/SDMCX5MGTVDS
 else
