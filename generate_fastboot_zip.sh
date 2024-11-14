@@ -22,6 +22,8 @@ if [ -f $ANDROID_OUTPUT_PATH/recovery.img ]; then
 else
     cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-ab.bat $TARGET_NAME-fastboot/flash-all.bat
     cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-ab.sh $TARGET_NAME-fastboot/flash-all.sh
+    cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-nowipe.bat $TARGET_NAME-fastboot/flash-all-nowipe.bat
+    cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-nowipe.sh $TARGET_NAME-fastboot/flash-all-nowipe.sh
     RECOVERY_FLAG="--ramdisk_type RECOVERY --ramdisk_name recovery --vendor_ramdisk_fragment $ANDROID_OUTPUT_PATH/obj/PACKAGING/vendor_ramdisk_fragments_intermediates/recovery.cpio.lz4"
 fi
 fi
