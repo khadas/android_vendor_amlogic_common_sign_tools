@@ -95,14 +95,17 @@ else
 	compress $TARGET_NAME-fastboot/dt.img
 fi
 
-$SCRIPTS_PATH/generate_fastboot_zip.sh $TARGET_NAME $BOARD_NAME $ANDROID_OUTPUT_PATH $REAL_BOARD $CONFIG_PARALLEL &
+$SCRIPTS_PATH/generate_fastboot_zip.sh $TARGET_NAME $BOARD_NAME $ANDROID_OUTPUT_PATH $REAL_BOARD $DEVICE_DIR $CONFIG_PARALLEL &
 
 if [ "$BUILD_AML_UPGRADE_IMG" == "true" ]; then
 if [ -f $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini ];then
     cp -a $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/
+elif [ -f $DEVICE_DIR/upgrade/aml_sdc_burn.ini ];then
+    cp -a $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/
 else
     cp -a device/amlogic/common/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/
 fi
+
 cp -a $ANDROID_OUTPUT_PATH/upgrade/aml_upgrade_package*.conf $TARGET_NAME-img/aml_upgrade_package.conf
 
 if [ $CONFIG_PARALLEL ]; then
@@ -122,17 +125,29 @@ else
 	fi
 
 fi
+
 if [ -f $DEVICE_ANDL_DIR/upgrade/platform.conf ];then
     cp -a $DEVICE_ANDL_DIR/upgrade/platform.conf $TARGET_NAME-img/
+elif [ -f $DEVICE_DIR/upgrade/platform.conf ];then
+	cp -a $DEVICE_DIR/upgrade/platform.conf $TARGET_NAME-img/
 else
     cp -a device/amlogic/common/upgrade/platform.conf $TARGET_NAME-img/
 fi
-cp -a $DEVICE_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/
+
+if [ -d $DEVICE_DIR/upgrade ];then
+	cp -a $DEVICE_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/
+elif [ -d $DEVICE_ANDL_DIR/upgrade ];then
+	cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/
+fi
+
 if [ -f $DEVICE_ANDL_DIR/upgrade/usb_flow.aml ];then
     cp -a $DEVICE_ANDL_DIR/upgrade/usb_flow.aml $TARGET_NAME-img/
+elif [ -f $DEVICE_DIR/upgrade/usb_flow.aml ];then
+    cp -a $DEVICE_DIR/upgrade/usb_flow.aml $TARGET_NAME-img/
 else
     cp -a device/amlogic/common/upgrade/usb_flow.aml $TARGET_NAME-img/
 fi
+
 if [ -f $ANDROID_OUTPUT_PATH/gpt.bin ];then
 cp -a $ANDROID_OUTPUT_PATH/gpt.bin $TARGET_NAME-img/
 fi
@@ -147,7 +162,11 @@ fi
 if [ "$TARGET_NAME" = "signed" ]; then
 if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
 	echo "build secure_boot fw"
-	cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	if [ -f $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
+		cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	elif [ -f $DEVICE_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
+		cp $DEVICE_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
@@ -164,7 +183,11 @@ fi
 else
 if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
 	echo "build secure_boot fw"
-	cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	if [ -f $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
+		cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	elif [ -f $DEVICE_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
+		cp $DEVICE_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \

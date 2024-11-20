@@ -7,7 +7,8 @@ TARGET_NAME=$1
 BOARD_NAME=$2
 ANDROID_OUTPUT_PATH=$3
 REAL_BOARD=$4
-CONFIG_PARALLEL=$5
+DEVICE_DIR=$5
+CONFIG_PARALLEL=$6
 RECOVERY_FLAG=
 
 echo "start build $TARGET_NAME fastboot zip"
@@ -22,31 +23,12 @@ if [ -f $ANDROID_OUTPUT_PATH/recovery.img ]; then
 else
     cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-ab.bat $TARGET_NAME-fastboot/flash-all.bat
     cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-ab.sh $TARGET_NAME-fastboot/flash-all.sh
-    cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-nowipe.bat $TARGET_NAME-fastboot/flash-all-nowipe.bat
-    cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-nowipe.sh $TARGET_NAME-fastboot/flash-all-nowipe.sh
+    if [ -f device/amlogic/common/scripts/fastboot_scripts/flash-all-nowipe.bat ]; then
+        cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-nowipe.bat $TARGET_NAME-fastboot/flash-all-nowipe.bat
+        cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all-nowipe.sh $TARGET_NAME-fastboot/flash-all-nowipe.sh
+    fi
     RECOVERY_FLAG="--ramdisk_type RECOVERY --ramdisk_name recovery --vendor_ramdisk_fragment $ANDROID_OUTPUT_PATH/obj/PACKAGING/vendor_ramdisk_fragments_intermediates/recovery.cpio.lz4"
 fi
-fi
-if [[ "$BOARD_NAME" = "adt4" ]]; then
-    DEVICE_DIR=device/sei/$BOARD_NAME
-elif [ "$BOARD_NAME" = "mercury" ];then
-    DEVICE_DIR=device/amlogic_car/$BOARD_NAME
-elif [[ "$BOARD_NAME" =~ franklin ]];then
-    DEVICE_DIR=device/amlogic/${BOARD_NAME}/${REAL_BOARD}
-elif [[ $ORIGINAL_BOARD =~ loki ]]; then
-	DEVICE_DIR=device/hkc/$BOARD_NAME/${ORIGINAL_BOARD}
-elif [[ "$BOADR_NAME" = "SNA" ]];then
-	DEVICE_DIR=device/sdmc/SNA
-elif [[ "$BOADR_NAME" = "XNA" ]];then
-	DEVICE_DIR=device/sdmc/XNA
-elif [[ "$BOARD_NAME" = "YOC" ]];then
-	DEVICE_DIR=device/sdmc/YOC
-elif [[ "$BOARD_NAME" = "coffey" ]];then
-	DEVICE_DIR=device/sdmc/coffey
-elif [[ "$BOADR_NAME" =~ SDMCX5MGTVDS ]];then
-	DEVICE_DIR=device/sdmc/SDMCX5MGTVDS
-else
-    DEVICE_DIR=device/amlogic/$BOARD_NAME
 fi
 
 cp -a $DEVICE_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt

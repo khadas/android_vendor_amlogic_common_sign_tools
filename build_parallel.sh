@@ -94,7 +94,11 @@ cd $CUR_DIR
 	rm -rf $CUR_DIR/normal_target/RADIO/bootloader.img
 	if [ -f $ANDROID_OUTPUT_PATH/gpt.bin ]; then
 		echo "patch gbt to bootloader"
-		dd if=$DEVICE_DIR/bootloader.img of=$CUR_DIR/normal_target/RADIO/bootloader.img
+		if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
+			dd if=$DEVICE_DIR/bootloader_secure.img of=$CUR_DIR/normal_target/RADIO/bootloader.img
+		else
+			dd if=$DEVICE_DIR/bootloader.img of=$CUR_DIR/normal_target/RADIO/bootloader.img
+		fi
 		dd if=$ANDROID_OUTPUT_PATH/gpt.bin of=$CUR_DIR/normal_target/RADIO/bootloader.img bs=512 seek=7935
 	else
 		if [[ "$REAL_BOARD" =~ franklin_hybrid ]];then

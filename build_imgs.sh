@@ -44,6 +44,10 @@ function build() {
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=${ORIGINAL_BOARD%_*}
 		BOARD_NAME=${ORIGINAL_BOARD%%_*}
+	elif [[ $BOARD =~ daisy ]]; then
+		ORIGINAL_BOARD=$BOARD
+		REAL_BOARD=${ORIGINAL_BOARD%_*}
+		BOARD_NAME=${ORIGINAL_BOARD%%_*}
 	elif [[ $BOARD =~ SDMCX5MGTVDS_Hailstorm ]]; then
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=${ORIGINAL_BOARD%_*}
@@ -89,6 +93,10 @@ function build() {
 		DEVICE_DIR=device/hkc/$BOARD_NAME/$ORIGINAL_BOARD
 	elif [ "$ORIGINAL_BOARD" = "loki_c" ];then
 		DEVICE_DIR=device/hkc/$BOARD_NAME/$ORIGINAL_BOARD
+	elif [ "$ORIGINAL_BOARD" = "daisy_c" ];then
+		DEVICE_DIR=device/amlogic/$BOARD_NAME/$ORIGINAL_BOARD
+	elif [ "$ORIGINAL_BOARD" = "daisy" ];then
+		DEVICE_DIR=device/amlogic/$BOARD_NAME/$BOARD_NAME
 	elif [ "$ORIGINAL_BOARD" = "jarvis" ];then
 		DEVICE_DIR=device/sdmc/SNA
 	elif [ "$ORIGINAL_BOARD" = "onn_2k_gtv" ];then
