@@ -95,8 +95,16 @@ cd $CUR_DIR
 	if [ -f $ANDROID_OUTPUT_PATH/gpt.bin ]; then
 		echo "patch gbt to bootloader"
 		if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
-			dd if=$DEVICE_DIR/bootloader_secure.img of=$CUR_DIR/normal_target/RADIO/bootloader.img
+			bootloader_size=`du -b $DEVICE_DIR/bootloader_secure.img | awk '{print $1}'`
+			if [ $bootloader_size -ge 1 ]; then
+				echo "dd if=$DEVICE_DIR/bootloader_secure.img of=$CUR_DIR/normal_target/RADIO/bootloader.img"
+				dd if=$DEVICE_DIR/bootloader_secure.img of=$CUR_DIR/normal_target/RADIO/bootloader.img
+			else
+				echo "dd if=$DEVICE_DIR/bootloader.img of=$CUR_DIR/normal_target/RADIO/bootloader.img"
+				dd if=$DEVICE_DIR/bootloader.img of=$CUR_DIR/normal_target/RADIO/bootloader.img
+			fi
 		else
+			echo "dd if=$DEVICE_DIR/bootloader.img of=$CUR_DIR/normal_target/RADIO/bootloader.img"
 			dd if=$DEVICE_DIR/bootloader.img of=$CUR_DIR/normal_target/RADIO/bootloader.img
 		fi
 		dd if=$ANDROID_OUTPUT_PATH/gpt.bin of=$CUR_DIR/normal_target/RADIO/bootloader.img bs=512 seek=7935
@@ -106,8 +114,14 @@ cd $CUR_DIR
 			cp device/amlogic/${BOARD_NAME}/${REAL_BOARD}/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img
 		else
 			if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
-				echo "cp $DEVICE_DIR/bootloader_secure.img $CUR_DIR/normal_target/RADIO/bootloader.img"
-				cp $DEVICE_DIR/bootloader_secure.img $CUR_DIR/normal_target/RADIO/bootloader.img
+				bootloader_size=`du -b $DEVICE_DIR/bootloader_secure.img | awk '{print $1}'`
+				if [ $bootloader_size -ge 1 ]; then
+					echo "cp $DEVICE_DIR/bootloader_secure.img $CUR_DIR/normal_target/RADIO/bootloader.img"
+					cp $DEVICE_DIR/bootloader_secure.img $CUR_DIR/normal_target/RADIO/bootloader.img
+				else
+					echo "cp $DEVICE_DIR/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img"
+					cp $DEVICE_DIR/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img
+				fi
 			else
 				echo "cp $DEVICE_DIR/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img"
 				cp $DEVICE_DIR/bootloader.img $CUR_DIR/normal_target/RADIO/bootloader.img
