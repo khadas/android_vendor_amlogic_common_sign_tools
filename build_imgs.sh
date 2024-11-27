@@ -81,8 +81,26 @@ function build() {
 	echo "BOARD_NAME: $BOARD_NAME"
 	echo "ANDROID_OUTPUT_PATH: $ANDROID_OUTPUT_PATH"
 
-	if [[ "$BOARD_NAME" = "adt4" ]]; then
+	if [[ "$KERNEL_DIR" =~ "5.15" ]]; then
+		KERNEL_VERSION=5.15
+	elif [[ "$KERNEL_DIR" =~ "6.12" ]]; then
+		KERNEL_VERSION=6.12
+	fi
+
+	echo "KERNEL_VERSION: $KERNEL_VERSION"
+
+	if [[ "$ANDROID_VERSION" = "Main" ]] && [[ "$BOARD_NAME" = "adt4" ]]; then
+		if [[ "$REAL_BOARD" = "adt4" ]]; then
+			DEVICE_DIR=device/sei/$BOARD_NAME/bootloader/$KERNEL_VERSION
+		elif [[ "$REAL_BOARD" = "adt4_lowram_4k" ]]; then
+			DEVICE_DIR=device/sei/$BOARD_NAME/bootloader/$KERNEL_VERSION/lowram_4k
+		elif [[ "$REAL_BOARD" = "adt4_lowram" ]]; then
+			DEVICE_DIR=device/sei/$BOARD_NAME/bootloader/$KERNEL_VERSION/lowra
+		fi
+		CONFIG_PARALLEL=false
+	elif [[ "$BOARD_NAME" = "adt4" ]]; then
 		DEVICE_DIR=device/sei/$BOARD_NAME
+		CONFIG_PARALLEL=false
 	elif [ "$BOARD_NAME" = "mercury" ];then
 		DEVICE_DIR=device/amlogic_car/$BOARD_NAME
 	elif [ "$REAL_BOARD" = "franklin_hybrid" ];then
@@ -111,6 +129,8 @@ function build() {
 		DEVICE_DIR=device/amlogic/$BOARD_NAME
 	fi
 
+	echo "DEVICE_DIR: $DEVICE_DIR"
+
 	if [[ "$REAL_BOARD" == *"mxl258c"* ]]; then
 		LOCAL_DTB=$REAL_BOARD
 	elif [[ "$BOARD_NAME" == *"1gb"* ]]; then
@@ -127,7 +147,8 @@ function build() {
 		LOCAL_DTB=$BOARD_NAME
 	fi
 
-	if [ $CONFIG_PARALLEL ]; then
+	echo "CONFIG_PARALLEL: $CONFIG_PARALLEL"
+	if [[ $CONFIG_PARALLEL = "true" ]]; then
 		echo "PARALLEL build, copy kernel"
 		$SCRIPTS_PATH/build_parallel.sh $TARGET_ZIP $KERNEL_DIR $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH $LOCAL_DTB
 	else
@@ -145,14 +166,14 @@ function build() {
 
 	if [ $CONFIG_SIGN ]; then
 		$SCRIPTS_PATH/generate_ota_zip.sh normal $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH &
-		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $BUILD_AML_UPGRADE_IMG $CONFIG_PARALLEL $KERNEL_DIR &
+		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $BUILD_AML_UPGRADE_IMG $KERNEL_VERSION $CONFIG_PARALLEL $KERNEL_DIR &
 
 		echo "need sign"
-		$SCRIPTS_PATH/target_sign.sh $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $KEY_DIR $LOCAL_DTB $BUILD_AML_UPGRADE_IMG $CONFIG_PARALLEL $KERNEL_DIR
+		$SCRIPTS_PATH/target_sign.sh $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $KEY_DIR $LOCAL_DTB $BUILD_AML_UPGRADE_IMG $KERNEL_VERSION $CONFIG_PARALLEL $KERNEL_DIR
 	else
 		echo "just build normal"
 		$SCRIPTS_PATH/generate_ota_zip.sh normal $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH &
-		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $BUILD_AML_UPGRADE_IMG $CONFIG_PARALLEL $KERNEL_DIR &
+		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $BUILD_AML_UPGRADE_IMG $KERNEL_VERSION $CONFIG_PARALLEL $KERNEL_DIR &
 	fi
 
 	echo "build zip OK"
@@ -213,6 +234,10 @@ function parser() {
 				KERNEL_DIR="${argv[$i]}"
 				echo "KERNEL_DIR: ${KERNEL_DIR}"
 				CONFIG_PARALLEL=true
+				continue ;;
+			--android)
+				ANDROID_VERSION="${argv[$i]}"
+				echo "ANDROID_VERSION: ${ANDROID_VERSION}"
 				continue ;;
 			--board)
 				BOARD="${argv[$i]}"

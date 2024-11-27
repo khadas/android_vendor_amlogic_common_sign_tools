@@ -31,6 +31,7 @@ else
 fi
 fi
 
+echo "*****cp -a $DEVICE_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt"
 cp -a $DEVICE_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt
 
 if [ "$TARGET_NAME" = "signed" ]; then
@@ -44,7 +45,7 @@ if [ $? -ne 0 ]; then
 	exit 1
 fi
 
-if [ $CONFIG_PARALLEL ]; then
+if [[ $CONFIG_PARALLEL = "true" ]]; then
 echo "parallel build, rebuild debug img"
 if [ -d ${TARGET_NAME}_target/VENDOR_BOOT ]; then
 	./out/host/linux-x86/bin/mkbootfs -d ${TARGET_NAME}_target/SYSTEM ${TARGET_NAME}_target/VENDOR_BOOT/RAMDISK $ANDROID_OUTPUT_PATH/vendor_debug_ramdisk $ANDROID_OUTPUT_PATH/debug_ramdisk | out/host/linux-x86/bin/lz4 -l -12 --favor-decSpeed > ${TARGET_NAME}_target/vendor_ramdisk-debug.cpio.lz4

@@ -36,15 +36,22 @@ ANDROID_OUTPUT_PATH=$4
 REAL_BOARD=$5
 LOCAL_DTB=$6
 BUILD_AML_UPGRADE_IMG=$7
-CONFIG_PARALLEL=$8
-KERNEL_DIR=$9
+KERNEL_VERSION=$8
+CONFIG_PARALLEL=$9
+KERNEL_DIR=$10
 
 echo scripts name: $0
 SCRIPTS_PATH=$(dirname "$0")
 echo $SCRIPTS_PATH
 
-if [[ "$BOARD_NAME" = "adt4" ]]; then
-	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME
+echo "KERNEL_VERSION: $KERNEL_VERSION"
+
+if [[ "$REAL_BOARD" = "adt4" ]]; then
+	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME/bootloader/$KERNEL_VERSION
+elif [[ "$REAL_BOARD" = "adt4_lowram_4k" ]]; then
+	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME/bootloader/$KERNEL_VERSION/lowram_4k
+elif [[ "$REAL_BOARD" = "adt4_lowram" ]]; then
+	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME/bootloader/$KERNEL_VERSION/lowram
 elif [ "$BOARD_NAME" = "mercury" ];then
 	DEVICE_ANDL_DIR=device/amlogic_car/$BOARD_NAME
 elif [ "$BOARD_NAME" = "loki" ];then
@@ -98,17 +105,24 @@ fi
 $SCRIPTS_PATH/generate_fastboot_zip.sh $TARGET_NAME $BOARD_NAME $ANDROID_OUTPUT_PATH $REAL_BOARD $DEVICE_DIR $CONFIG_PARALLEL &
 
 if [ "$BUILD_AML_UPGRADE_IMG" == "true" ]; then
-if [ -f $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini ];then
+if [ -f $ANDROID_OUTPUT_PATH/upgrade/aml_sdc_burn.ini ];then
+    echo "cp -a $ANDROID_OUTPUT_PATH/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/"
+	cp -a $ANDROID_OUTPUT_PATH/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/
+elif [ -f $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini ];then
+    echo "cp -a $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/"
     cp -a $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/
 elif [ -f $DEVICE_DIR/upgrade/aml_sdc_burn.ini ];then
+    echo "cp -a $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/"
     cp -a $DEVICE_ANDL_DIR/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/
 else
+    echo "cp -a device/amlogic/common/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/"
     cp -a device/amlogic/common/upgrade/aml_sdc_burn.ini $TARGET_NAME-img/
 fi
 
+echo "cp -a $ANDROID_OUTPUT_PATH/upgrade/aml_upgrade_package*.conf $TARGET_NAME-img/aml_upgrade_package.conf"
 cp -a $ANDROID_OUTPUT_PATH/upgrade/aml_upgrade_package*.conf $TARGET_NAME-img/aml_upgrade_package.conf
 
-if [ $CONFIG_PARALLEL ]; then
+if [[ $CONFIG_PARALLEL = "true" ]]; then
 	echo "PARALLEL build copy $KERNEL_DIR/$LOCAL_DTB.dtb"
 	cp -a $KERNEL_DIR/$LOCAL_DTB.dtb $TARGET_NAME-img/dt.img
 else
@@ -126,21 +140,31 @@ else
 
 fi
 
-if [ -f $DEVICE_ANDL_DIR/upgrade/platform.conf ];then
+if [ -f $ANDROID_OUTPUT_PATH/upgrade/platform.conf ];then
+	echo "cp -a $ANDROID_OUTPUT_PATH/upgrade/platform.conf $TARGET_NAME-img/"
+	cp -a $ANDROID_OUTPUT_PATH/upgrade/platform.conf $TARGET_NAME-img/
+elif [ -f $DEVICE_ANDL_DIR/upgrade/platform.conf ];then
+	echo "cp -a $DEVICE_ANDL_DIR/upgrade/platform.conf $TARGET_NAME-img/"
     cp -a $DEVICE_ANDL_DIR/upgrade/platform.conf $TARGET_NAME-img/
 elif [ -f $DEVICE_DIR/upgrade/platform.conf ];then
+	echo "cp -a $DEVICE_DIR/upgrade/platform.conf $TARGET_NAME-img/"
 	cp -a $DEVICE_DIR/upgrade/platform.conf $TARGET_NAME-img/
 else
+	echo "cp -a device/amlogic/common/upgrade/platform.conf $TARGET_NAME-img/"
     cp -a device/amlogic/common/upgrade/platform.conf $TARGET_NAME-img/
 fi
 
 if [ -d $DEVICE_DIR/upgrade ];then
+	echo "cp -a $DEVICE_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/"
 	cp -a $DEVICE_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/
 elif [ -d $DEVICE_ANDL_DIR/upgrade ];then
+	echo "cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/"
 	cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/
 fi
 
-if [ -f $DEVICE_ANDL_DIR/upgrade/usb_flow.aml ];then
+if [ -f $ANDROID_OUTPUT_PATH/upgrade/usb_flow.aml ];then
+    cp -a $ANDROID_OUTPUT_PATH/upgrade/usb_flow.aml $TARGET_NAME-img/
+elif [ -f $DEVICE_ANDL_DIR/upgrade/usb_flow.aml ];then
     cp -a $DEVICE_ANDL_DIR/upgrade/usb_flow.aml $TARGET_NAME-img/
 elif [ -f $DEVICE_DIR/upgrade/usb_flow.aml ];then
     cp -a $DEVICE_DIR/upgrade/usb_flow.aml $TARGET_NAME-img/
