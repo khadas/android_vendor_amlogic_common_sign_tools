@@ -9,6 +9,7 @@ BOARD_NAME=$3
 REAL_BOARD=$4
 DEVICE_DIR=$5
 ANDROID_OUTPUT_PATH=$6
+LOCAL_DTB=$7
 CUR_DIR=$(pwd)
 
 echo scripts name: $0
@@ -139,14 +140,6 @@ cd $CUR_DIR
 		else
 			cp -a $KERNEL_DIR/system_dlkm.modules.load $CUR_DIR/normal_target/VENDOR/lib/modules/
 		fi
-	fi
-
-	if [[ "$REAL_BOARD" == *"mxl258c"* ]]; then
-		LOCAL_DTB=$REAL_BOARD
-	elif [[ "$BOARD_NAME" == *"1gb"* ]]; then
-		LOCAL_DTB=$REAL_BOARD
-	else
-		LOCAL_DTB=$BOARD_NAME
 	fi
 
 	dtb_size=`du -b $KERNEL_DIR/$LOCAL_DTB.dtb | awk '{print $1}'`

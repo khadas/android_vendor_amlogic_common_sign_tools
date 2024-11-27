@@ -121,13 +121,15 @@ function build() {
 		LOCAL_DTB=XNA
 	elif [[ "$BOARD_NAME" = "onn_4k_gtv" ]]; then
 		LOCAL_DTB=YOC
+	elif [[ "$ORIGINAL_BOARD" = "daisy_c" ]]; then
+		LOCAL_DTB=$ORIGINAL_BOARD
 	else
 		LOCAL_DTB=$BOARD_NAME
 	fi
 
 	if [ $CONFIG_PARALLEL ]; then
 		echo "PARALLEL build, copy kernel"
-		$SCRIPTS_PATH/build_parallel.sh $TARGET_ZIP $KERNEL_DIR $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH
+		$SCRIPTS_PATH/build_parallel.sh $TARGET_ZIP $KERNEL_DIR $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH $LOCAL_DTB
 	else
 		echo "serial build"
 		cp $TARGET_ZIP normal_target.zip
