@@ -147,7 +147,13 @@ cd $CUR_DIR
 	if [ $dtb_size -ge 184320  ]; then
 	    echo "gzip $KERNEL_DIR/$LOCAL_DTB.dtb as >= 180k";
 	    mv $KERNEL_DIR/$LOCAL_DTB.dtb $KERNEL_DIR/$LOCAL_DTB.dtb.orig
-	    ./out/host/linux-x86/bin/minigzip -c $KERNEL_DIR/$LOCAL_DTB.dtb.orig > $KERNEL_DIR/$LOCAL_DTB.dtb
+	    if [ -f prebuilts/build-tools/path/linux-x86/gzip ]; then
+			./prebuilts/build-tools/path/linux-x86/gzip -c $KERNEL_DIR/$LOCAL_DTB.dtb.orig > $KERNEL_DIR/$LOCAL_DTB.dtb
+		elif [ -f out/host/linux-x86/bin/minigzip]; then
+			./out/host/linux-x86/bin/minigzip -c $KERNEL_DIR/$LOCAL_DTB.dtb.orig > $KERNEL_DIR/$LOCAL_DTB.dtb
+		else
+			cp $KERNEL_DIR/$LOCAL_DTB.dtb.orig $KERNEL_DIR/$LOCAL_DTB.dtb
+		fi
 	fi
 
 	echo "LOCAL_DTB: $LOCAL_DTB"
