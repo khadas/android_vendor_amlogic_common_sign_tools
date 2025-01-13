@@ -191,6 +191,8 @@ if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
 		cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
 	elif [ -f $DEVICE_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
 		cp $DEVICE_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	elif [ -f device/amlogic/common/upgrade/aml_upgrade_package_secure.conf ]; then
+		cp device/amlogic/common/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
