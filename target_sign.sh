@@ -60,6 +60,11 @@ echo $SCRIPTS_PATH
 	--extra_apks AdExtServicesApk.apk=$KEY_DIR/releasekey \
 	--extra_apks SafetyCenterResources.apk=$KEY_DIR/releasekey \
 	--extra_apks Bluetooth.apk=$KEY_DIR/releasekey \
+	--extra_apks com.android.uprobestats.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.profiling.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.nfcservices.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.crashrecovery.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.bt.apex=$KEY_DIR/releasekey \
 	--key_mapping packages/modules/Bluetooth/android/app/certs/com.android.bluetooth=$KEY_DIR/releasekey \
 	--extra_apex_payload_key com.android.btservices.apex=$KEY_DIR/avb/amlogic.pem \
 	--extra_apex_payload_key com.android.runtime.apex=$KEY_DIR/avb/amlogic.pem \
@@ -90,6 +95,11 @@ echo $SCRIPTS_PATH
 	--extra_apks com.android.hardware.cas.apex=$KEY_DIR/releasekey \
 	--extra_apex_payload_key com.android.hardware.cas.apex=$KEY_DIR/avb/amlogic.pem \
 	--extra_apex_payload_key com.android.media.swcodec.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.uprobestats.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.profiling.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.nfcservices.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.crashrecovery.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.bt.apex=$KEY_DIR/avb/amlogic.pem \
 	normal_target.zip signed_target.zip
 
 if [ $? -ne 0 ]; then
