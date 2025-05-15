@@ -194,6 +194,22 @@ if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
 	elif [ -f device/amlogic/common/upgrade/aml_upgrade_package_secure.conf ]; then
 		cp device/amlogic/common/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
+	if [ ! -f $TARGET_NAME-img/factory_boot.img ]; then
+		echo "delete factory_boot.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/factory_boot.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/bist.img ]; then
+		echo "delete bist.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/bist.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/oem.img ]; then
+		echo "delete oem.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/oem.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/init_boot.img ]; then
+		echo "delete init_boot.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/init_boot.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
@@ -214,6 +230,22 @@ if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
 		cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
 	elif [ -f $DEVICE_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
 		cp $DEVICE_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/factory_boot.img ]; then
+		echo "delete factory_boot.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/factory_boot.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/bist.img ]; then
+		echo "delete bist.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/bist.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/oem.img ]; then
+		echo "delete oem.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/oem.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/init_boot.img ]; then
+		echo "delete init_boot.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/init_boot.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
