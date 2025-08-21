@@ -214,6 +214,18 @@ if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
 		echo "delete tvdata.img in $TARGET_NAME-img/aml_upgrade_package.conf"
 		sed -i "/tvdata.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
+	if [ ! -f $TARGET_NAME-img/odm_ext.img ]; then
+		echo "delete odm_ext.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/odm_ext.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/production_ext.img ]; then
+		echo "delete production_ext.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/production_ext.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/logo.img ]; then
+		echo "delete logo.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/logo.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
@@ -242,6 +254,18 @@ else
 	if [ ! -f $TARGET_NAME-img/tvdata.img ]; then
 		echo "delete tvdata.img in $TARGET_NAME-img/aml_upgrade_package.conf"
 		sed -i "/tvdata.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/odm_ext.img ]; then
+		echo "delete odm_ext.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/odm_ext.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/production_ext.img ]; then
+		echo "delete production_ext.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/production_ext.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/logo.img ]; then
+		echo "delete logo.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/logo.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_image_v2_packer \
 	-r $TARGET_NAME-img/aml_upgrade_package.conf \
@@ -277,6 +301,18 @@ if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
 		echo "delete tvdata.img in $TARGET_NAME-img/aml_upgrade_package.conf"
 		sed -i "/tvdata.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
+	if [ ! -f $TARGET_NAME-img/odm_ext.img ]; then
+		echo "delete odm_ext.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/odm_ext.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/production_ext.img ]; then
+		echo "delete production_ext.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/production_ext.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/logo.img ]; then
+		echo "delete logo.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/logo.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
@@ -304,6 +340,18 @@ else
 	if [ ! -f $TARGET_NAME-img/tvdata.img ]; then
 		echo "delete tvdata.img in $TARGET_NAME-img/aml_upgrade_package.conf"
 		sed -i "/tvdata.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/odm_ext.img ]; then
+		echo "delete odm_ext.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/odm_ext.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/production_ext.img ]; then
+		echo "delete production_ext.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/production_ext.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/logo.img ]; then
+		echo "delete logo.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/logo.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_image_v2_packer \
 	-r $TARGET_NAME-img/aml_upgrade_package.conf \
