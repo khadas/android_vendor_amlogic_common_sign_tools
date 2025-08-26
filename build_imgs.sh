@@ -72,8 +72,14 @@ function build() {
 
 	if [[ $REAL_BOARD =~ _mxl258c|franklin_hybrid|newton_hybrid ]]; then
 		ANDROID_OUTPUT_PATH="out/target/product/$REAL_BOARD"
+		if [ ! -d $ANDROID_OUTPUT_PATH/upgrade ]; then
+			ANDROID_OUTPUT_PATH="out/target/product/$BOARD_NAME"
+		fi
 	else
 		ANDROID_OUTPUT_PATH="out/target/product/$BOARD_NAME"
+		if [ ! -d $ANDROID_OUTPUT_PATH/upgrade ]; then
+			ANDROID_OUTPUT_PATH="out/target/product/$REAL_BOARD"
+		fi
 	fi
 
 	echo "ORIGINAL_BOARD: $ORIGINAL_BOARD"
