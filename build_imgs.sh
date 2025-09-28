@@ -107,6 +107,9 @@ function build() {
 	elif [[ "$BOARD_NAME" = "adt4" ]]; then
 		DEVICE_DIR=device/sei/$BOARD_NAME
 		CONFIG_PARALLEL=false
+	elif [[ "$BOARD_NAME" = "adt5" ]]; then
+		DEVICE_DIR=device/sei/$BOARD_NAME
+		CONFIG_PARALLEL=false
 	elif [ "$BOARD_NAME" = "mercury" ];then
 		DEVICE_DIR=device/amlogic_car/$BOARD_NAME
 	elif [ "$REAL_BOARD" = "franklin_hybrid" ];then
