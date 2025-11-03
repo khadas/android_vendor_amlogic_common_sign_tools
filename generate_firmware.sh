@@ -69,6 +69,8 @@ elif [ "$BOARD_NAME" = "coffey" ];then
 	DEVICE_ANDL_DIR=device/sdmc/coffey
 elif [[ "$BOARD_NAME" =~ "SDMCX5MGTVDS" ]];then
 	DEVICE_ANDL_DIR=device/sdmc/SDMCX5MGTVDS
+elif [ "$BOARD_NAME" = "alameda" ];then
+	DEVICE_ANDL_DIR=device/skyworth/alameda
 else
 	DEVICE_ANDL_DIR=device/amlogic/$BOARD_NAME
 fi
@@ -158,11 +160,21 @@ else
 fi
 
 if [ -d $DEVICE_DIR/upgrade ];then
+if [ "$CONFIG_NORMAL_UBOOT" != "true" ];then
 	echo "cp -a $DEVICE_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/"
 	cp -a $DEVICE_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/
+else
+	echo "cp -a $DEVICE_DIR/normal_uboot/upgrade/u-boot.bin.* $TARGET_NAME-img/"
+	cp -a $DEVICE_DIR/normal_uboot/upgrade/u-boot.bin.* $TARGET_NAME-img/
+fi
 elif [ -d $DEVICE_ANDL_DIR/upgrade ];then
+if [ "$CONFIG_NORMAL_UBOOT" != "true" ];then
 	echo "cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/"
 	cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/
+else
+	echo "cp -a $DEVICE_ANDL_DIR/normal_uboot/upgrade/u-boot.bin.* $TARGET_NAME-img/"
+	cp -a $DEVICE_ANDL_DIR/normal_uboot/upgrade/u-boot.bin.* $TARGET_NAME-img/
+fi
 fi
 
 if [ -f $ANDROID_OUTPUT_PATH/upgrade/usb_flow.aml ];then
@@ -187,7 +199,7 @@ if [ $? -ne 0 ]; then
 fi
 
 if [ "$TARGET_NAME" = "signed" ]; then
-if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
+if [ -f $DEVICE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOOT" != "true" ]; then
 	echo "build secure_boot fw"
 	if [ -f $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
 		cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
@@ -274,7 +286,7 @@ else
 	$TARGET_NAME-img out_publish/aml_upgrade_package_${TARGET_NAME}.img
 fi
 else
-if [ -f $DEVICE_DIR/bootloader_secure.img ]; then
+if [ -f $DEVICE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOOT" != "true" ]; then
 	echo "build secure_boot fw"
 	if [ -f $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
 		cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf

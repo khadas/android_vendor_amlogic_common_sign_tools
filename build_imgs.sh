@@ -48,6 +48,10 @@ function build() {
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=${ORIGINAL_BOARD%_*}
 		BOARD_NAME=${ORIGINAL_BOARD%%_*}
+	elif [[ $BOARD =~ alameda ]]; then
+		ORIGINAL_BOARD=$BOARD
+		REAL_BOARD=${ORIGINAL_BOARD%_*}
+		BOARD_NAME=${ORIGINAL_BOARD%%_*}
 	elif [[ $BOARD =~ SDMCX5MGTVDS_Hailstorm ]]; then
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=${ORIGINAL_BOARD%_*}
@@ -94,6 +98,7 @@ function build() {
 	fi
 
 	echo "KERNEL_VERSION: $KERNEL_VERSION"
+	echo "CONFIG_NORMAL_UBOOT: $CONFIG_NORMAL_UBOOT"
 
 	if [[ "$ANDROID_VERSION" = "Main" ]] && [[ "$BOARD_NAME" = "adt4" ]]; then
 		if [[ "$REAL_BOARD" = "adt4" ]]; then
@@ -124,6 +129,8 @@ function build() {
 		DEVICE_DIR=device/amlogic/$BOARD_NAME/$ORIGINAL_BOARD
 	elif [ "$ORIGINAL_BOARD" = "daisy" ];then
 		DEVICE_DIR=device/amlogic/$BOARD_NAME/$BOARD_NAME
+	elif [ "$BOARD_NAME" = "alameda" ];then
+		DEVICE_DIR=device/skyworth/$BOARD_NAME
 	elif [ "$ORIGINAL_BOARD" = "jarvis" ];then
 		DEVICE_DIR=device/sdmc/SNA
 	elif [ "$ORIGINAL_BOARD" = "onn_2k_gtv" ];then
@@ -170,7 +177,6 @@ function build() {
 	fi
 
 	echo "BUILD_AML_UPGRADE_IMG: $BUILD_AML_UPGRADE_IMG"
-
 	mkdir -p out_publish
 
 	if [ $CONFIG_SIGN ]; then
@@ -260,6 +266,9 @@ function parser() {
 			--sign)
 				CONFIG_SIGN=true
 				continue ;;
+			--normal_uboot)
+				export CONFIG_NORMAL_UBOOT=true
+				continue ;;
 			--skip_upgrade_img)
 				BUILD_AML_UPGRADE_IMG=false
 				continue ;;
@@ -282,6 +291,7 @@ function main() {
 	fi
 
 	export MAIN_FOLDER=$(realpath $(dirname $(readlink $0))/../../../..)
+	unset CONFIG_NORMAL_UBOOT
 	parser $@
 	build $@
 }
