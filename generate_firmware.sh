@@ -69,8 +69,13 @@ elif [ "$BOARD_NAME" = "coffey" ];then
 	DEVICE_ANDL_DIR=device/sdmc/coffey
 elif [[ "$BOARD_NAME" =~ "SDMCX5MGTVDS" ]];then
 	DEVICE_ANDL_DIR=device/sdmc/SDMCX5MGTVDS
-elif [ "$BOARD_NAME" = "alameda" ];then
-	DEVICE_ANDL_DIR=device/skyworth/alameda
+elif [ "$BOARD_NAME" = "daisy" ];then
+	DEVICE_ANDL_DIR=device/amlogic/$BOARD_NAME
+	if [ ! -d DEVICE_ANDL_DIR ]; then
+		DEVICE_ANDL_DIR=device/amlogic/refplus5/$BOARD_NAME
+	fi
+elif [ "$BOARD_NAME" = "SW14_N" ];then
+	DEVICE_ANDL_DIR=device/amlogic/refplus5/alameda
 else
 	DEVICE_ANDL_DIR=device/amlogic/$BOARD_NAME
 fi

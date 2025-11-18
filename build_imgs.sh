@@ -48,10 +48,10 @@ function build() {
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=${ORIGINAL_BOARD%_*}
 		BOARD_NAME=${ORIGINAL_BOARD%%_*}
-	elif [[ $BOARD =~ alameda ]]; then
+	elif [[ $BOARD =~ SW14_N ]]; then
 		ORIGINAL_BOARD=$BOARD
-		REAL_BOARD=${ORIGINAL_BOARD%_*}
-		BOARD_NAME=${ORIGINAL_BOARD%%_*}
+		REAL_BOARD=$BOARD
+		BOARD_NAME=$BOARD
 	elif [[ $BOARD =~ SDMCX5MGTVDS_Hailstorm ]]; then
 		ORIGINAL_BOARD=$BOARD
 		REAL_BOARD=${ORIGINAL_BOARD%_*}
@@ -79,6 +79,8 @@ function build() {
 		if [ ! -d $ANDROID_OUTPUT_PATH/upgrade ]; then
 			ANDROID_OUTPUT_PATH="out/target/product/$BOARD_NAME"
 		fi
+	elif [[ $BOARD =~ SW14_N ]]; then
+		ANDROID_OUTPUT_PATH="out/target/product/alameda"
 	else
 		ANDROID_OUTPUT_PATH="out/target/product/$BOARD_NAME"
 		if [ ! -d $ANDROID_OUTPUT_PATH/upgrade ]; then
@@ -127,10 +129,16 @@ function build() {
 		DEVICE_DIR=device/hkc/$BOARD_NAME/$ORIGINAL_BOARD
 	elif [ "$ORIGINAL_BOARD" = "daisy_c" ];then
 		DEVICE_DIR=device/amlogic/$BOARD_NAME/$ORIGINAL_BOARD
+		if [ ! -d $DEVICE_DIR ]; then
+			DEVICE_DIR=device/amlogic/refplus5/$BOARD_NAME/$ORIGINAL_BOARD
+		fi
 	elif [ "$ORIGINAL_BOARD" = "daisy" ];then
 		DEVICE_DIR=device/amlogic/$BOARD_NAME/$BOARD_NAME
-	elif [ "$BOARD_NAME" = "alameda" ];then
-		DEVICE_DIR=device/skyworth/$BOARD_NAME
+		if [ ! -d $DEVICE_DIR ]; then
+			DEVICE_DIR=device/amlogic/refplus5/$BOARD_NAME/$BOARD_NAME
+		fi
+	elif [ "$BOARD_NAME" = "SW14_N" ];then
+		DEVICE_DIR=device/amlogic/refplus5/alameda
 	elif [ "$ORIGINAL_BOARD" = "jarvis" ];then
 		DEVICE_DIR=device/sdmc/SNA
 	elif [ "$ORIGINAL_BOARD" = "onn_2k_gtv" ];then
