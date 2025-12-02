@@ -32,6 +32,7 @@ function build() {
 		REAL_BOARD=$BOARD
 		BOARD_NAME=${ORIGINAL_BOARD%_arm64*}
 		BOARD_NAME=${BOARD_NAME%_512m*}
+		BOARD_NAME=${BOARD_NAME%_lowram*}
 	elif [[ $BOARD =~ _wv4 ]]; then
 		ORIGINAL_BOARD=$BOARD
 		[[ $BOARD =~ _hybrid_|_mxl258c_|ohm_wv4_cbs_ ]] && REAL_BOARD=${ORIGINAL_BOARD%_*} || REAL_BOARD=${BOARD}
