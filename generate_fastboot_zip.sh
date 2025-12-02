@@ -13,6 +13,10 @@ RECOVERY_FLAG=
 
 echo "start build $TARGET_NAME fastboot zip"
 
+if [ "$BOARD_NAME" = "SW14_N" ];then
+rm -rf $TARGET_NAME-fastboot/logo.img
+fi
+
 if [[ "$BOARD_NAME" =~ newton|franklin ]]; then
 cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all.bat $TARGET_NAME-fastboot/flash-all.bat
 cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all.sh $TARGET_NAME-fastboot/flash-all.sh
