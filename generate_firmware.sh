@@ -166,16 +166,36 @@ fi
 
 if [ -d $DEVICE_DIR/upgrade ];then
 if [ "$CONFIG_NORMAL_UBOOT" != "true" ];then
+if [ "$BOARD_NAME" = "SW14_N" ];then
+if [ "$CONFIG_BUILD_VARIANT" == "user" ];then
+	echo "cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.* $TARGET_NAME-img/"
+	cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.* $TARGET_NAME-img/
+else
+	echo "cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.* $TARGET_NAME-img/"
+	cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.* $TARGET_NAME-img/
+fi
+else
 	echo "cp -a $DEVICE_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/"
 	cp -a $DEVICE_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/
+fi
 else
 	echo "cp -a $DEVICE_DIR/normal_uboot/upgrade/u-boot.bin.* $TARGET_NAME-img/"
 	cp -a $DEVICE_DIR/normal_uboot/upgrade/u-boot.bin.* $TARGET_NAME-img/
 fi
 elif [ -d $DEVICE_ANDL_DIR/upgrade ];then
 if [ "$CONFIG_NORMAL_UBOOT" != "true" ];then
+if [ "$BOARD_NAME" = "SW14_N" ];then
+if [ "$CONFIG_BUILD_VARIANT" == "user" ];then
+	echo "cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.* $TARGET_NAME-img/"
+	cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.* $TARGET_NAME-img/
+else
+	echo "cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.* $TARGET_NAME-img/"
+	cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.* $TARGET_NAME-img/
+fi
+else
 	echo "cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/"
 	cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/
+fi
 else
 	echo "cp -a $DEVICE_ANDL_DIR/normal_uboot/upgrade/u-boot.bin.* $TARGET_NAME-img/"
 	cp -a $DEVICE_ANDL_DIR/normal_uboot/upgrade/u-boot.bin.* $TARGET_NAME-img/

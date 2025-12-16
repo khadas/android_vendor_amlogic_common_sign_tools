@@ -281,6 +281,10 @@ function parser() {
 			--skip_upgrade_img)
 				BUILD_AML_UPGRADE_IMG=false
 				continue ;;
+			--build_variant)
+				CONFIG_BUILD_VARIANT="${argv[$i]}"
+				export CONFIG_BUILD_VARIANT="${argv[$i]}"
+				continue ;;
 			-v)
 				show_version
 				exit ;;
