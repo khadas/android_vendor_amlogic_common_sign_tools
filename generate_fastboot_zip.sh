@@ -38,6 +38,13 @@ fi
 echo "*****cp -a $DEVICE_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt"
 cp -a $DEVICE_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt
 
+if [ ! -f $ANDROID_OUTPUT_PATH/init_boot.img ]; then
+    if [ -f $TARGET_NAME-fastboot/fastboot-info.txt ]; then
+        echo "delete init_boot.img in $TARGET_NAME-fastboot/fastboot-info.txt"
+        sed -i "/flash init_boot/d" $TARGET_NAME-fastboot/fastboot-info.txt
+    fi
+fi
+
 if [ "$TARGET_NAME" = "signed" ]; then
 	(cd $TARGET_NAME-fastboot; zip -1 -r ../out_publish/$REAL_BOARD-fastboot-$TARGET_NAME *)
 else
