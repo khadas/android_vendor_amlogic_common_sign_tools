@@ -169,10 +169,12 @@ if [ "$CONFIG_NORMAL_UBOOT" != "true" ];then
 if [ "$BOARD_NAME" = "SW14_N" ];then
 if [ "$CONFIG_BUILD_VARIANT" == "user" ];then
 	echo "cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.* $TARGET_NAME-img/"
-	cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.* $TARGET_NAME-img/
+	cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.sd.bin.device.signed $TARGET_NAME-img/u-boot.bin.sd.bin.signed
+	cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.usb.device.signed $TARGET_NAME-img/u-boot.bin.usb.signed
 else
 	echo "cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.* $TARGET_NAME-img/"
-	cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.* $TARGET_NAME-img/
+	cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.sd.bin.device.signed $TARGET_NAME-img/u-boot.bin.sd.bin.signed
+	cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.usb.device.signed $TARGET_NAME-img/u-boot.bin.usb.signed
 fi
 else
 	echo "cp -a $DEVICE_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/"
@@ -187,10 +189,12 @@ if [ "$CONFIG_NORMAL_UBOOT" != "true" ];then
 if [ "$BOARD_NAME" = "SW14_N" ];then
 if [ "$CONFIG_BUILD_VARIANT" == "user" ];then
 	echo "cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.* $TARGET_NAME-img/"
-	cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.* $TARGET_NAME-img/
+	cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.sd.bin.device.signed $TARGET_NAME-img/u-boot.bin.sd.bin.signed
+	cp -a $DEVICE_DIR/bootloader/sign_user/upgrade/u-boot.bin.usb.device.signed $TARGET_NAME-img/u-boot.bin.usb.signed
 else
 	echo "cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.* $TARGET_NAME-img/"
-	cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.* $TARGET_NAME-img/
+	cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.sd.bin.device.signed $TARGET_NAME-img/u-boot.bin.sd.bin.signed
+	cp -a $DEVICE_DIR/bootloader/sign_userdebug/upgrade/u-boot.bin.usb.device.signed $TARGET_NAME-img/u-boot.bin.usb.signed
 fi
 else
 	echo "cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/"
@@ -223,8 +227,18 @@ if [ $? -ne 0 ]; then
 	exit 1
 fi
 
+if [ "$BOARD_NAME" = "SW14_N" ];then
+if [ "$CONFIG_BUILD_VARIANT" == "user" ];then
+	BOOTLOADER_SECURE_DIR=$DEVICE_DIR/bootloader/sign_user
+else
+	BOOTLOADER_SECURE_DIR=$DEVICE_DIR/bootloader/sign_userdebug
+fi
+else
+	BOOTLOADER_SECURE_DIR=$DEVICE_DIR
+fi
+
 if [ "$TARGET_NAME" = "signed" ]; then
-if [ -f $DEVICE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOOT" != "true" ]; then
+if [ -f $BOOTLOADER_SECURE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOOT" != "true" ]; then
 	echo "build secure_boot fw"
 	if [ -f $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
 		cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
@@ -270,7 +284,7 @@ if [ -f $DEVICE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOOT" != "true
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
 	--unpackDir $TARGET_NAME-img \
 	--imageCfg $TARGET_NAME-img/aml_upgrade_package.conf \
-	--bootloader $DEVICE_DIR/bootloader.img \
+	--bootloader $BOOTLOADER_SECURE_DIR/bootloader.img \
 	--output out_publish/aml_upgrade_package_${TARGET_NAME}.img
 else
 	echo build normal usb fw
@@ -311,7 +325,7 @@ else
 	$TARGET_NAME-img out_publish/aml_upgrade_package_${TARGET_NAME}.img
 fi
 else
-if [ -f $DEVICE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOOT" != "true" ]; then
+if [ -f $BOOTLOADER_SECURE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOOT" != "true" ]; then
 	echo "build secure_boot fw"
 	if [ -f $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf ]; then
 		cp $DEVICE_ANDL_DIR/upgrade/aml_upgrade_package_secure.conf $TARGET_NAME-img/aml_upgrade_package.conf
@@ -357,7 +371,7 @@ if [ -f $DEVICE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOOT" != "true
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
 	--unpackDir $TARGET_NAME-img \
 	--imageCfg $TARGET_NAME-img/aml_upgrade_package.conf \
-	--bootloader $DEVICE_DIR/bootloader.img \
+	--bootloader $BOOTLOADER_SECURE_DIR/bootloader.img \
 	--output out_publish/aml_upgrade_package.img
 else
 	if [ ! -f $TARGET_NAME-img/factory_boot.img ]; then
