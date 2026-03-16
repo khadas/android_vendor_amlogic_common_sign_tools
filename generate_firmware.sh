@@ -374,6 +374,10 @@ if [ -f $BOOTLOADER_SECURE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOO
 		echo "delete logo.img in $TARGET_NAME-img/aml_upgrade_package.conf"
 		sed -i "/logo.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
+	if [ ! -f $TARGET_NAME-img/vbmeta_vendor.img ]; then
+		echo "delete vbmeta_vendor.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/vbmeta_vendor.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
@@ -413,6 +417,10 @@ else
 	if [ ! -f $TARGET_NAME-img/logo.img ]; then
 		echo "delete logo.img in $TARGET_NAME-img/aml_upgrade_package.conf"
 		sed -i "/logo.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
+	fi
+	if [ ! -f $TARGET_NAME-img/vbmeta_vendor.img ]; then
+		echo "delete vbmeta_vendor.img in $TARGET_NAME-img/aml_upgrade_package.conf"
+		sed -i "/vbmeta_vendor.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
 	./vendor/amlogic/common/tools/aml_upgrade/aml_image_v2_packer \
 	-r $TARGET_NAME-img/aml_upgrade_package.conf \
