@@ -283,13 +283,17 @@ if [ -f $BOOTLOADER_SECURE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOO
 		echo "delete vbmeta_vendor.img in $TARGET_NAME-img/aml_upgrade_package.conf"
 		sed -i "/vbmeta_vendor.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
-	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
+	APPIMAGE_TMP=$(mktemp -d)
+	TMPDIR=$APPIMAGE_TMP ./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
 	--unpackDir $TARGET_NAME-img \
 	--imageCfg $TARGET_NAME-img/aml_upgrade_package.conf \
 	--bootloader $BOOTLOADER_SECURE_DIR/bootloader.img \
 	--output out_publish/aml_upgrade_package_${TARGET_NAME}.img
+	APP_RET=$?
+	rm -rf $APPIMAGE_TMP
+	(exit $APP_RET)
 else
 	echo build normal usb fw
 	if [ ! -f $TARGET_NAME-img/factory_boot.img ]; then
@@ -378,13 +382,17 @@ if [ -f $BOOTLOADER_SECURE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOO
 		echo "delete vbmeta_vendor.img in $TARGET_NAME-img/aml_upgrade_package.conf"
 		sed -i "/vbmeta_vendor.img/d" $TARGET_NAME-img/aml_upgrade_package.conf
 	fi
-	./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
+	APPIMAGE_TMP=$(mktemp -d)
+	TMPDIR=$APPIMAGE_TMP ./vendor/amlogic/common/tools/aml_upgrade/aml_pkg_add_usb_bin.app \
 	--appimage-extract-and-run \
 	--amlImgPacker vendor/amlogic/common//tools/aml_upgrade/aml_image_v2_packer \
 	--unpackDir $TARGET_NAME-img \
 	--imageCfg $TARGET_NAME-img/aml_upgrade_package.conf \
 	--bootloader $BOOTLOADER_SECURE_DIR/bootloader.img \
 	--output out_publish/aml_upgrade_package.img
+	APP_RET=$?
+	rm -rf $APPIMAGE_TMP
+	(exit $APP_RET)
 else
 	if [ ! -f $TARGET_NAME-img/factory_boot.img ]; then
 		echo "delete factory_boot.img in $TARGET_NAME-img/aml_upgrade_package.conf"
@@ -432,6 +440,12 @@ if [ $? -ne 0 ]; then
 	echo "build $TARGET_NAME usb burn fw ERROR"
 	exit 1
 fi
+fi
+
+wait
+if [ $? -ne 0 ]; then
+	echo "build $TARGET_NAME fastboot zip ERROR"
+	exit 1
 fi
 
 echo "build $TARGET_NAME firmware OK"

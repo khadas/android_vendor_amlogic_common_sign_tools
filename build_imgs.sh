@@ -190,17 +190,32 @@ function build() {
 
 	if [ $CONFIG_SIGN ]; then
 		$SCRIPTS_PATH/generate_ota_zip.sh normal $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH &
+		OTA_PID=$!
 		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $BUILD_AML_UPGRADE_IMG $KERNEL_VERSION $CONFIG_PARALLEL $KERNEL_DIR &
+		FW_PID=$!
 
 		echo "need sign"
 		$SCRIPTS_PATH/target_sign.sh $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $KEY_DIR $LOCAL_DTB $BUILD_AML_UPGRADE_IMG $KERNEL_VERSION $CONFIG_PARALLEL $KERNEL_DIR
 	else
 		echo "just build normal"
 		$SCRIPTS_PATH/generate_ota_zip.sh normal $BOARD_NAME $REAL_BOARD $DEVICE_DIR $ANDROID_OUTPUT_PATH &
+		OTA_PID=$!
 		$SCRIPTS_PATH/generate_firmware.sh normal $BOARD_NAME $DEVICE_DIR $ANDROID_OUTPUT_PATH $REAL_BOARD $LOCAL_DTB $BUILD_AML_UPGRADE_IMG $KERNEL_VERSION $CONFIG_PARALLEL $KERNEL_DIR &
+		FW_PID=$!
 	fi
 
 	echo "build zip OK"
+
+	wait $OTA_PID
+	if [ $? -ne 0 ]; then
+		echo "build normal ota zip ERROR"
+		exit 1
+	fi
+	wait $FW_PID
+	if [ $? -ne 0 ]; then
+		echo "build normal firmware ERROR"
+		exit 1
+	fi
 
 	exit 0
 }
