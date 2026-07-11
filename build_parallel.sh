@@ -144,7 +144,9 @@ cd $CUR_DIR
 
 	dtb_size=`du -b $KERNEL_DIR/$LOCAL_DTB.dtb | awk '{print $1}'`
 
-	if [ $dtb_size -ge 184320  ]; then
+	if [ "$(head -c 4 $KERNEL_DIR/$LOCAL_DTB.dtb)" = "ZSTD" ]; then
+	    echo "skip gzip $KERNEL_DIR/$LOCAL_DTB.dtb as AMFC zstd dtb";
+	elif [ $dtb_size -ge 184320  ]; then
 	    echo "gzip $KERNEL_DIR/$LOCAL_DTB.dtb as >= 180k";
 	    mv $KERNEL_DIR/$LOCAL_DTB.dtb $KERNEL_DIR/$LOCAL_DTB.dtb.orig
 	    if [ -f prebuilts/build-tools/path/linux-x86/gzip ]; then

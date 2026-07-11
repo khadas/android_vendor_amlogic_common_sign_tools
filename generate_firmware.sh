@@ -11,6 +11,11 @@ FILE_NAME=${file##*/}
 file_type=`file $1 | cut -d " " -f 2`
 echo "$1 file_type: $file_type"
 
+if [ "$(head -c 4 $1)" = "ZSTD" ]; then
+	echo "skip gzip $1 as AMFC zstd dtb"
+	return
+fi
+
 if [ $file_type != "gzip" ]; then
 	echo "null gzip filem check size"
 	dtb_size2=`du -b $1 | awk '{print $1}'`
