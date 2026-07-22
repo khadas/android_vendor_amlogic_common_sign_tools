@@ -120,6 +120,8 @@ function build() {
 		CONFIG_PARALLEL=false
 	elif [ "$BOARD_NAME" = "mercury" ];then
 		DEVICE_DIR=device/amlogic_car/$BOARD_NAME
+	elif [ "$BOARD_NAME" = "venus" ];then
+		DEVICE_DIR=device/amlogic_car/$BOARD_NAME
 	elif [ "$REAL_BOARD" = "franklin_hybrid" ];then
 		DEVICE_DIR=device/amlogic/$BOARD_NAME/$REAL_BOARD
 	elif [ "$ORIGINAL_BOARD" = "loki" ];then
