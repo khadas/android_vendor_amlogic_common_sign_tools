@@ -17,6 +17,12 @@ if [ "$BOARD_NAME" = "SW14_N" ];then
 rm -rf $TARGET_NAME-fastboot/logo.img
 fi
 
+if [[ "$REAL_BOARD" = "adt5_64_only" ]]; then
+	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME/bootloader_64_only
+elif [[ "$REAL_BOARD" = "adt5_32_only" ]]; then
+	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME/bootloader_32_only
+fi
+
 if [[ "$BOARD_NAME" =~ newton|franklin ]]; then
 cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all.bat $TARGET_NAME-fastboot/flash-all.bat
 cp -a device/amlogic/common/scripts/fastboot_scripts/flash-all.sh $TARGET_NAME-fastboot/flash-all.sh
@@ -35,8 +41,13 @@ else
 fi
 fi
 
-echo "*****cp -a $DEVICE_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt"
-cp -a $DEVICE_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt
+if [[ "$REAL_BOARD" = "adt5_64_only" ]] || [[ "$REAL_BOARD" = "adt5_32_only" ]]; then
+	echo "cp -a $DEVICE_ANDL_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt"
+	cp -a $DEVICE_ANDL_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt
+else
+	echo "cp -a $DEVICE_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt"
+	cp -a $DEVICE_DIR/board-info.txt $TARGET_NAME-fastboot/android-info.txt
+fi
 
 if [ ! -f $ANDROID_OUTPUT_PATH/init_boot.img ]; then
     if [ -f $TARGET_NAME-fastboot/fastboot-info.txt ]; then

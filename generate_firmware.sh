@@ -51,6 +51,7 @@ echo $SCRIPTS_PATH
 
 echo "KERNEL_VERSION: $KERNEL_VERSION"
 echo "KERNEL_DIR: $KERNEL_DIR"
+echo "REAL_BOARD: $REAL_BOARD"
 
 if [[ "$REAL_BOARD" = "adt4" ]]; then
 	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME/bootloader/$KERNEL_VERSION
@@ -60,6 +61,10 @@ elif [[ "$REAL_BOARD" = "adt4_lowram" ]]; then
 	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME/bootloader/$KERNEL_VERSION/lowram
 elif [[ "$REAL_BOARD" = "adt5" ]]; then
 	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME
+elif [[ "$REAL_BOARD" = "adt5_64_only" ]]; then
+	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME/bootloader_64_only
+elif [[ "$REAL_BOARD" = "adt5_32_only" ]]; then
+	DEVICE_ANDL_DIR=device/sei/$BOARD_NAME/bootloader_32_only
 elif [ "$BOARD_NAME" = "mercury" ];then
 	DEVICE_ANDL_DIR=device/amlogic_car/$BOARD_NAME
 elif [ "$BOARD_NAME" = "venus" ];then
@@ -213,6 +218,12 @@ else
 fi
 fi
 
+if [[ "$REAL_BOARD" = "adt5_64_only" ]] || [[ "$REAL_BOARD" = "adt5_32_only" ]]; then
+	echo "cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.* $TARGET_NAME-img/"
+	cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.sd.bin.device.signed $TARGET_NAME-img/u-boot.bin.sd.bin.signed
+	cp -a $DEVICE_ANDL_DIR/upgrade/u-boot.bin.usb.device.signed $TARGET_NAME-img/u-boot.bin.usb.signed
+fi
+
 if [ -f $ANDROID_OUTPUT_PATH/upgrade/usb_flow.aml ];then
     cp -a $ANDROID_OUTPUT_PATH/upgrade/usb_flow.aml $TARGET_NAME-img/
 elif [ -f $DEVICE_ANDL_DIR/upgrade/usb_flow.aml ];then
@@ -241,8 +252,14 @@ else
 	BOOTLOADER_SECURE_DIR=$DEVICE_DIR/bootloader/sign_userdebug
 fi
 else
+if [[ "$REAL_BOARD" = "adt5_64_only" ]] || [[ "$REAL_BOARD" = "adt5_32_only" ]]; then
+	BOOTLOADER_SECURE_DIR=$DEVICE_ANDL_DIR
+else
 	BOOTLOADER_SECURE_DIR=$DEVICE_DIR
 fi
+fi
+
+echo "BOOTLOADER_SECURE_DIR: $BOOTLOADER_SECURE_DIR"
 
 if [ "$TARGET_NAME" = "signed" ]; then
 if [ -f $BOOTLOADER_SECURE_DIR/bootloader_secure.img ] && [ "$CONFIG_NORMAL_UBOOT" != "true" ]; then
