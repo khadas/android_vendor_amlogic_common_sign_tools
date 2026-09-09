@@ -18,6 +18,32 @@ echo scripts name: $0
 SCRIPTS_PATH=$(dirname "$0")
 echo $SCRIPTS_PATH
 
+# Boards whose device .mk sets TARGET_USE_AML_EROFS_TOOL=true (see
+# device/amlogic/common/factory.mk) use the Amlogic prebuilt erofs tools
+# (eamfc2 compression) instead of the soong-built stock ones. Any 'm'
+# invocation after the main build (e.g. 'm sbom') re-installs the stock
+# AOSP binaries into out/host/linux-x86/bin, leaving mkfs.erofs and
+# fsck.erofs from different builds; the image rebuild below then fails
+# with 'erofs: unknown compression format 14'. Detect the flag from the
+# board's .mk files and restore the prebuilts so sign uses a consistent
+# tool set.
+USE_AML_EROFS_TOOL=false
+if [ -d "$DEVICE_DIR" ]; then
+	if grep -qsE '^[[:space:]]*TARGET_USE_AML_EROFS_TOOL[[:space:]]*[:?]?=[[:space:]]*true([[:space:]]|#|$)' $DEVICE_DIR/*.mk; then
+		USE_AML_EROFS_TOOL=true
+	fi
+fi
+echo "USE_AML_EROFS_TOOL: $USE_AML_EROFS_TOOL"
+
+if [ "$USE_AML_EROFS_TOOL" = "true" ]; then
+	for tool in mkfs.erofs dump.erofs fsck.erofs; do
+		if [ -f device/amlogic/common/tools/$tool ]; then
+			cp -f device/amlogic/common/tools/$tool out/host/linux-x86/bin/$tool
+			echo "restore Amlogic prebuilt erofs tool: out/host/linux-x86/bin/$tool"
+		fi
+	done
+fi
+
 ./out/host/linux-x86/bin/sign_target_files_apks -o --default_key_mappings $KEY_DIR \
 	--extra_apks com.android.ondevicepersonalization.apex=$KEY_DIR/releasekey \
 	--extra_apks com.android.scheduling.apex=$KEY_DIR/releasekey \
