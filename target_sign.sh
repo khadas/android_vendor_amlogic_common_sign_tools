@@ -93,6 +93,7 @@ fi
 	--extra_apks com.android.bt.apex=$KEY_DIR/releasekey \
 	--extra_apks com.amlogic.oemcrypto.apex=$KEY_DIR/releasekey \
 	--extra_apks com.android.compos.apex=$KEY_DIR/releasekey \
+	--extra_apks com.android.telephonycore.apex=$KEY_DIR/releasekey \
 	--key_mapping packages/modules/Bluetooth/android/app/certs/com.android.bluetooth=$KEY_DIR/releasekey \
 	--extra_apex_payload_key com.android.btservices.apex=$KEY_DIR/avb/amlogic.pem \
 	--extra_apex_payload_key com.android.runtime.apex=$KEY_DIR/avb/amlogic.pem \
@@ -130,6 +131,7 @@ fi
 	--extra_apex_payload_key com.android.bt.apex=$KEY_DIR/avb/amlogic.pem \
 	--extra_apex_payload_key com.amlogic.oemcrypto.apex=$KEY_DIR/avb/amlogic.pem \
 	--extra_apex_payload_key com.android.compos.apex=$KEY_DIR/avb/amlogic.pem \
+	--extra_apex_payload_key com.android.telephonycore.apex=$KEY_DIR/avb/amlogic.pem \
 	normal_target.zip signed_target.zip
 
 if [ $? -ne 0 ]; then
