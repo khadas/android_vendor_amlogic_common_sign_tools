@@ -146,12 +146,15 @@ cd $CUR_DIR
 
 	if [ "$(head -c 4 $KERNEL_DIR/$LOCAL_DTB.dtb)" = "ZSTD" ]; then
 	    echo "skip gzip $KERNEL_DIR/$LOCAL_DTB.dtb as AMFC zstd dtb";
+	# skip if already compressed (bzip2/xz/lzma/lz4/lzop/zstd/gzip...)
+	elif file $KERNEL_DIR/$LOCAL_DTB.dtb | grep -qi "compressed"; then
+	    echo "skip gzip $KERNEL_DIR/$LOCAL_DTB.dtb as already compressed";
 	elif [ $dtb_size -ge 184320  ]; then
 	    echo "gzip $KERNEL_DIR/$LOCAL_DTB.dtb as >= 180k";
 	    mv $KERNEL_DIR/$LOCAL_DTB.dtb $KERNEL_DIR/$LOCAL_DTB.dtb.orig
 	    if [ -f prebuilts/build-tools/path/linux-x86/gzip ]; then
 			./prebuilts/build-tools/path/linux-x86/gzip -c $KERNEL_DIR/$LOCAL_DTB.dtb.orig > $KERNEL_DIR/$LOCAL_DTB.dtb
-		elif [ -f out/host/linux-x86/bin/minigzip]; then
+		elif [ -f out/host/linux-x86/bin/minigzip ]; then
 			./out/host/linux-x86/bin/minigzip -c $KERNEL_DIR/$LOCAL_DTB.dtb.orig > $KERNEL_DIR/$LOCAL_DTB.dtb
 		else
 			cp $KERNEL_DIR/$LOCAL_DTB.dtb.orig $KERNEL_DIR/$LOCAL_DTB.dtb

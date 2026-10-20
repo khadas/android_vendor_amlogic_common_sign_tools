@@ -16,6 +16,12 @@ if [ "$(head -c 4 $1)" = "ZSTD" ]; then
 	return
 fi
 
+# skip if already compressed (bzip2/xz/lzma/lz4/lzop/zstd/gzip...)
+if file $1 | grep -qi "compressed"; then
+	echo "skip gzip $1 as already compressed"
+	return
+fi
+
 if [ $file_type != "gzip" ]; then
 	echo "null gzip filem check size"
 	dtb_size2=`du -b $1 | awk '{print $1}'`
@@ -24,7 +30,7 @@ if [ $file_type != "gzip" ]; then
 		mv $1 $1.orig
 		if [ -f prebuilts/build-tools/path/linux-x86/gzip ]; then
 			./prebuilts/build-tools/path/linux-x86/gzip -c $1.orig > $1
-		elif [ -f out/host/linux-x86/bin/minigzip]; then
+		elif [ -f out/host/linux-x86/bin/minigzip ]; then
 			./out/host/linux-x86/bin/minigzip -c $TARGET_NAME-img/$1.orig > $1
 		else
 			cp $1.orig $1
